@@ -48,6 +48,13 @@ coverage*.json
 *~
 .vscode/
 
+## Claude Code
+.claude/
+
+## Sample output
+sample/ecommerce.db
+sample/output/
+
 ## OS
 Thumbs.db
 ehthumbs.db
