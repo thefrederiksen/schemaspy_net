@@ -51,8 +51,7 @@ coverage*.json
 ## Claude Code
 .claude/
 
-## Sample output
-sample/ecommerce.db
+## Sample generated output
 sample/output/
 
 ## OS
