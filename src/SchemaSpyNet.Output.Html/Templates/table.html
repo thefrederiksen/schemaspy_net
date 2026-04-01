@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ current_table.name }} - SchemaSpyNet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .pk { font-weight: bold; }
+        .fk { color: #0d6efd; }
+        .nullable { color: #6c757d; }
+        .table-sm td, .table-sm th { padding: 0.3rem 0.5rem; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="../index.html">SchemaSpyNet</a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="../index.html">Tables</a>
+            <a class="nav-link" href="../relationships.html">Relationships</a>
+            <a class="nav-link" href="../orphans.html">Orphans</a>
+            {{ if routines.size > 0 }}<a class="nav-link" href="../routines.html">Routines</a>{{ end }}
+        </div>
+    </div>
+</nav>
+<div class="container-fluid mt-3">
+    <h2>{{ current_table.name }}</h2>
+    {{ if current_table.comment }}<p class="text-muted">{{ current_table.comment }}</p>{{ end }}
+    {{ if current_table.row_count }}<p><strong>Row count:</strong> {{ current_table.row_count }}</p>{{ end }}
+
+    <div class="mb-3">
+        {{ if current_table.primary_key_columns.size > 0 }}
+        <img src="../diagrams/tables/{{ current_table.name }}.svg" alt="ER Diagram for {{ current_table.name }}" class="img-fluid" onerror="this.style.display='none'">
+        {{ end }}
+    </div>
+
+    <h4>Columns</h4>
+    <table class="table table-sm table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Nullable</th>
+                <th>Default</th>
+                <th>Keys</th>
+                <th>Comment</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{ for col in current_table.columns }}
+            <tr>
+                <td>{{ col.ordinal_position }}</td>
+                <td class="{{ if col.is_primary_key }}pk{{ end }} {{ if col.is_foreign_key }}fk{{ end }}">{{ col.name }}</td>
+                <td>{{ col.short_type_name }}</td>
+                <td>{{ if col.is_nullable }}YES{{ else }}NO{{ end }}</td>
+                <td>{{ col.default_value }}</td>
+                <td>
+                    {{ if col.is_primary_key }}<span class="badge bg-warning text-dark">PK</span>{{ end }}
+                    {{ if col.is_foreign_key }}<span class="badge bg-primary">FK</span>{{ end }}
+                    {{ if col.is_auto_increment }}<span class="badge bg-secondary">Auto</span>{{ end }}
+                </td>
+                <td>{{ col.comment }}</td>
+            </tr>
+        {{ end }}
+        </tbody>
+    </table>
+
+    {{ if current_table.indexes.size > 0 }}
+    <h4>Indexes</h4>
+    <table class="table table-sm table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Unique</th>
+                <th>Primary</th>
+                <th>Columns</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{ for idx in current_table.indexes }}
+            <tr>
+                <td>{{ idx.name }}</td>
+                <td>{{ if idx.is_unique }}YES{{ else }}NO{{ end }}</td>
+                <td>{{ if idx.is_primary_key }}YES{{ else }}NO{{ end }}</td>
+                <td>{{ for ic in idx.columns }}{{ ic.column.name }}{{ if ic.is_descending }} DESC{{ end }}{{ if !for.last }}, {{ end }}{{ end }}</td>
+            </tr>
+        {{ end }}
+        </tbody>
+    </table>
+    {{ end }}
+
+    {{ if current_table.foreign_keys.size > 0 }}
+    <h4>Foreign Keys (Parents)</h4>
+    <table class="table table-sm table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Constraint</th>
+                <th>Parent Table</th>
+                <th>Column Mapping</th>
+                <th>Delete Rule</th>
+                <th>Update Rule</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{ for fk in current_table.foreign_keys }}
+            <tr>
+                <td>{{ fk.name }}</td>
+                <td><a href="{{ fk.parent_table.name }}.html">{{ fk.parent_table.name }}</a></td>
+                <td>{{ for cp in fk.column_pairs }}{{ cp.child_column.name }} -> {{ cp.parent_column.name }}{{ if !for.last }}, {{ end }}{{ end }}</td>
+                <td>{{ fk.delete_rule }}</td>
+                <td>{{ fk.update_rule }}</td>
+            </tr>
+        {{ end }}
+        </tbody>
+    </table>
+    {{ end }}
+
+    {{ if current_table.referenced_by_keys.size > 0 }}
+    <h4>Referenced By (Children)</h4>
+    <table class="table table-sm table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Constraint</th>
+                <th>Child Table</th>
+                <th>Column Mapping</th>
+                <th>Delete Rule</th>
+                <th>Update Rule</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{ for fk in current_table.referenced_by_keys }}
+            <tr>
+                <td>{{ fk.name }}</td>
+                <td><a href="{{ fk.child_table.name }}.html">{{ fk.child_table.name }}</a></td>
+                <td>{{ for cp in fk.column_pairs }}{{ cp.child_column.name }} -> {{ cp.parent_column.name }}{{ if !for.last }}, {{ end }}{{ end }}</td>
+                <td>{{ fk.delete_rule }}</td>
+                <td>{{ fk.update_rule }}</td>
+            </tr>
+        {{ end }}
+        </tbody>
+    </table>
+    {{ end }}
+
+    {{ if current_table.check_constraints.size > 0 }}
+    <h4>Check Constraints</h4>
+    <table class="table table-sm table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Definition</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{ for cc in current_table.check_constraints }}
+            <tr>
+                <td>{{ cc.name }}</td>
+                <td><code>{{ cc.definition }}</code></td>
+            </tr>
+        {{ end }}
+        </tbody>
+    </table>
+    {{ end }}
+</div>
+<footer class="container-fluid mt-4 mb-3 text-muted small">
+    Generated by SchemaSpyNet on {{ generation_date }}
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

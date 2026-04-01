@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SchemaSpyNet.Cli</RootNamespace>
+    <AssemblyName>schemaspy-net</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchemaSpyNet.Core\SchemaSpyNet.Core.csproj" />
+    <ProjectReference Include="..\SchemaSpyNet.Database\SchemaSpyNet.Database.csproj" />
+    <ProjectReference Include="..\SchemaSpyNet.Analysis\SchemaSpyNet.Analysis.csproj" />
+    <ProjectReference Include="..\SchemaSpyNet.Output.Html\SchemaSpyNet.Output.Html.csproj" />
+    <ProjectReference Include="..\SchemaSpyNet.Output.Dot\SchemaSpyNet.Output.Dot.csproj" />
+    <ProjectReference Include="..\SchemaSpyNet.Output.Xml\SchemaSpyNet.Output.Xml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
+  </ItemGroup>
+
+</Project>
